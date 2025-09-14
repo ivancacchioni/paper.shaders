@@ -24,6 +24,8 @@ precision mediump float;
 
 uniform float u_time;
 uniform vec2 u_resolution;
+uniform float u_offsetX;
+uniform float u_offsetY;
 
 uniform vec4 u_colors[${meshGradientMeta.maxColorCount}];
 uniform float u_colorsCount;
@@ -85,7 +87,8 @@ void main() {
 
   shape_uv += .5;
 
-  float grain = noise(300. * v_objectUV);
+  vec2 grainUV = .5 * (gl_FragCoord.xy - (.5 + vec2(u_offsetX, u_offsetY)) * u_resolution);
+  float grain = noise(grainUV);
   float mixerGrain = (.001 + .25 * u_grain) * grain;
 
   const float firstFrameOffset = 41.5;
