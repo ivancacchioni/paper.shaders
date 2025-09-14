@@ -85,7 +85,7 @@ void main() {
 
   shape_uv += .5;
 
-  float grain = noise(75. * v_patternUV);
+  float grain = noise(300. * v_objectUV);
   float mixerGrain = (.001 + .25 * u_grain) * grain;
 
   const float firstFrameOffset = 41.5;
