@@ -19,11 +19,12 @@ export const defaultPreset: MeshGradientPreset = {
   name: 'Default',
   params: {
     ...defaultObjectSizing,
-    speed: 1,
+    speed: 0,
     frame: 0,
     colors: ['#e0eaff', '#241d9a', '#f75092', '#9f50d3'],
     distortion: 0.8,
     swirl: 0.1,
+    grain: 0,
   },
 };
 
@@ -36,6 +37,7 @@ export const purplePreset: MeshGradientPreset = {
     colors: ['#aaa7d7', '#3c2b8e'],
     distortion: 1,
     swirl: 1,
+    grain: 0,
   },
 };
 
@@ -48,6 +50,7 @@ export const beachPreset: MeshGradientPreset = {
     colors: ['#bcecf6', '#00aaff', '#00f7ff', '#ffd447'],
     distortion: 0.8,
     swirl: 0.35,
+    grain: 0,
   },
 };
 
@@ -61,6 +64,7 @@ export const inkPreset: MeshGradientPreset = {
     distortion: 1,
     swirl: 0.2,
     rotation: 90,
+    grain: 0,
   },
 };
 
@@ -73,6 +77,7 @@ export const MeshGradient: React.FC<MeshGradientProps> = memo(function MeshGradi
   colors = defaultPreset.params.colors,
   distortion = defaultPreset.params.distortion,
   swirl = defaultPreset.params.swirl,
+  grain = defaultPreset.params.grain,
 
   // Sizing props
   fit = defaultPreset.params.fit,
@@ -92,6 +97,7 @@ export const MeshGradient: React.FC<MeshGradientProps> = memo(function MeshGradi
     u_colorsCount: colors.length,
     u_distortion: distortion,
     u_swirl: swirl,
+    u_grain: grain,
 
     // Sizing uniforms
     u_fit: ShaderFitOptions[fit],

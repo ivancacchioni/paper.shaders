@@ -1,7 +1,7 @@
 import type { vec4 } from '../types.js';
 import type { ShaderMotionParams } from '../shader-mount.js';
 import { sizingVariablesDeclaration, type ShaderSizingParams, type ShaderSizingUniforms } from '../shader-sizing.js';
-import { declarePI, rotation2, colorBandingFix } from '../shader-utils.js';
+import { declarePI, rotation2 } from '../shader-utils.js';
 
 export const meshGradientMeta = {
   maxColorCount: 10,
@@ -23,12 +23,14 @@ export const meshGradientFragmentShader: string = `#version 300 es
 precision mediump float;
 
 uniform float u_time;
+uniform vec2 u_resolution;
 
 uniform vec4 u_colors[${meshGradientMeta.maxColorCount}];
 uniform float u_colorsCount;
 
 uniform float u_distortion;
 uniform float u_swirl;
+uniform float u_grain;
 
 ${sizingVariablesDeclaration}
 
@@ -36,6 +38,36 @@ out vec4 fragColor;
 
 ${declarePI}
 ${rotation2}
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(234.34, 435.345));
+  p += dot(p, p + 34.23);
+  return fract(p.x * p.y) - .5;
+}
+
+float valueNoise(vec2 st) {
+  vec2 i = floor(st);
+  vec2 f = fract(st);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float x1 = mix(a, b, u.x);
+  float x2 = mix(c, d, u.x);
+  return mix(x1, x2, u.y);
+}
+
+float noise(vec2 n) {
+  float total = 0.0, amplitude = 1.;
+  for (int i = 0; i < 3; i++) {
+    total += valueNoise(n) * amplitude;
+    n *= 1.2;
+    amplitude *= 0.8;
+    n = rotate(n, .4);
+  }
+  return total;
+}
 
 vec2 getPosition(int i, float t) {
   float a = float(i) * .37;
@@ -52,6 +84,9 @@ void main() {
   vec2 shape_uv = v_objectUV;
 
   shape_uv += .5;
+
+  float grain = noise(75. * v_patternUV);
+  float mixerGrain = (.001 + .25 * u_grain) * grain;
 
   const float firstFrameOffset = 41.5;
   float t = .5 * (u_time + firstFrameOffset);
@@ -76,7 +111,7 @@ void main() {
   for (int i = 0; i < ${meshGradientMeta.maxColorCount}; i++) {
     if (i >= int(u_colorsCount)) break;
 
-    vec2 pos = getPosition(i, t);
+    vec2 pos = getPosition(i, t) + mixerGrain;
     vec3 colorFraction = u_colors[i].rgb * u_colors[i].a;
     float opacityFraction = u_colors[i].a;
 
@@ -92,8 +127,6 @@ void main() {
   color /= totalWeight;
   opacity /= totalWeight;
 
-  ${colorBandingFix}
-
   fragColor = vec4(color, opacity);
 }
 `;
@@ -103,10 +136,12 @@ export interface MeshGradientUniforms extends ShaderSizingUniforms {
   u_colorsCount: number;
   u_distortion: number;
   u_swirl: number;
+  u_grain: number;
 }
 
 export interface MeshGradientParams extends ShaderSizingParams, ShaderMotionParams {
   colors?: string[];
   distortion?: number;
   swirl?: number;
+  grain?: number;
 }

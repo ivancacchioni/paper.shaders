@@ -32,6 +32,14 @@ export const meshGradientDef: ShaderDef = {
       description: 'The power of vortex distortion',
     },
     {
+      name: 'grain',
+      type: 'number',
+      min: 0,
+      max: 1,
+      defaultValue: defaultParams.grain,
+      description: 'Strength of noise distortion applied to color edges',
+    },
+    {
       name: 'offsetX',
       type: 'number',
       min: -1,
