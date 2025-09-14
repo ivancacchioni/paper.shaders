@@ -24,7 +24,7 @@ export const defaultPreset: MeshGradientPreset = {
     colors: ['#e0eaff', '#241d9a', '#f75092', '#9f50d3'],
     distortion: 0.8,
     swirl: 0.1,
-    grain: 0,
+    grain: 1,
   },
 };
 
